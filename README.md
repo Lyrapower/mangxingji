@@ -9,7 +9,7 @@
 <p align="center"><a href="https://lyrapower.github.io/Lyrapower/mangxingji/"><img src="docs/hero.webp" width="300" alt="23 秒：开场、第一夜「暮野」里小蟒蛇赶路收萤火，然后上滑刷代码卡"></a></p>
 
 ```
-git clone https://github.com/Lyrapower/Lyrapower && cd Lyrapower/works/mangxingji
+git clone https://github.com/Lyrapower/mangxingji && cd mangxingji
 python3 build.py .
 open dist/index.html        # Windows: start dist\index.html
 ```

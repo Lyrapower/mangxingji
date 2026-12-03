@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy pandas
+      - run: python3 test/check_cards.py
+      - run: python3 build.py .
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python3 build.py .
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node test/offline.cjs
