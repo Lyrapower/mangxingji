@@ -11,13 +11,26 @@ const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURICompo
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/`;
   const m = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.webmanifest'), 'utf8'));
   ok(m.icons.every(i => fs.existsSync(path.join(DIST, i.src))) && m.start_url && m.display === 'standalone', 'manifest is complete and its icons exist');
-  const b = await chromium.launch(); const ctx = await b.newContext(); const p = await ctx.newPage();
+  const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); const ctx = await b.newContext(); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
+  // Seed caches before a worker controls the origin.
+  await p.goto(base + 'manifest.webmanifest');
+  await p.evaluate(async () => {
+    await caches.open('eog-audio-v1 /earth-online-guide/');
+    await caches.open('mxj:/other/:old');
+    await caches.open('mxj:/:old');
+  });
   await p.goto(base); await p.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 4000))])); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !!navigator.serviceWorker.controller) || (await p.reload(), await p.evaluate(() => !!navigator.serviceWorker.controller)), 'service worker controls the page');
+  const names = await p.evaluate(() => caches.keys());
+  ok(names.includes('eog-audio-v1 /earth-online-guide/') && names.includes('mxj:/other/:old'),
+    'activation keeps unrelated and sibling-scope caches', names);
+  ok(!names.includes('mxj:/:old'), 'activation removes obsolete builds of this scope');
   await ctx.setOffline(true);
+  ok(await p.evaluate(() => fetch('./missing.png').then(r => !r.ok, () => true)),
+    'offline asset miss does not return a successful HTML document');
   const r = await p.reload().catch(e => e);
-  ok(!(r instanceof Error) && await p.$('#hud') !== null && typeof await p.evaluate(() => typeof __mxj) === 'string', 'reload with no network still opens the game', r && r.message);
+  ok(!(r instanceof Error) && await p.$('#hud') !== null && await p.evaluate(() => typeof __mxj !== 'undefined'), 'reload with no network still opens the game', r && r.message);
   await p.evaluate(() => document.querySelector('#btnReel').click()); await p.waitForTimeout(800);
   ok(await p.evaluate(() => !document.querySelector('#reel').hidden && document.querySelector('#rStage').textContent.length > 10), 'card reel works offline');
   await ctx.setOffline(false);
