@@ -33,6 +33,13 @@ const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURICompo
   ok(!(r instanceof Error) && await p.$('#hud') !== null && await p.evaluate(() => typeof __mxj !== 'undefined'), 'reload with no network still opens the game', r && r.message);
   await p.evaluate(() => document.querySelector('#btnReel').click()); await p.waitForTimeout(800);
   ok(await p.evaluate(() => !document.querySelector('#reel').hidden && document.querySelector('#rStage').textContent.length > 10), 'card reel works offline');
+  for (const route of ['#nogl', 'index.html?lang=en#nogl']) {
+    const tab = await ctx.newPage();
+    const response = await tab.goto(base + route).catch(() => null);
+    ok(response?.ok() && await tab.evaluate(() => typeof __mxj !== 'undefined'),
+      'offline navigation opens ' + route);
+    await tab.close();
+  }
   await ctx.setOffline(false);
   // without http (opened as a file) the page must not try to register and must still run
   const q = await b.newPage(); const errs2 = []; q.on('pageerror', e => errs2.push(e.message));

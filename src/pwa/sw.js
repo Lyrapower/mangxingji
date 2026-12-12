@@ -17,6 +17,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   url.search = '';
+  url.hash = '';
   if (!assets.has(url.href)) return;
 
   const network = fetch(e.request);
