@@ -5,7 +5,9 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const DIST = path.resolve(process.env.DIST || path.join(__dirname, '../dist'));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let fail = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c ? '' : '  ' + JSON.stringify(x ?? ''))); if (!c) fail++; };
-const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
+const srv = http.createServer((q, r) => {
+  if (q.url === '/index.html?preview=1') return r.end('uncacheable preview');
+  let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
   if (!f.startsWith(DIST) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/`;
@@ -19,6 +21,8 @@ const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURICompo
     await caches.open('eog-audio-v1 /earth-online-guide/');
     await caches.open('mxj:/other/:old');
     await caches.open('mxj:/:old');
+    const legacy = await caches.open('mxj-111111111111');
+    await legacy.put('./index.html',new Response('unscoped sentinel'));
   });
   await p.goto(base); await p.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 4000))])); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !!navigator.serviceWorker.controller) || (await p.reload(), await p.evaluate(() => !!navigator.serviceWorker.controller)), 'service worker controls the page');
@@ -26,6 +30,8 @@ const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURICompo
   ok(names.includes('eog-audio-v1 /earth-online-guide/') && names.includes('mxj:/other/:old'),
     'activation keeps unrelated and sibling-scope caches', names);
   ok(!names.includes('mxj:/:old'), 'activation removes obsolete builds of this scope');
+  ok(names.includes('mxj-111111111111'), 'legacy caches cannot safely be attributed to this scope');
+  await p.evaluate(() => fetch('./index.html?preview=1').then(r=>r.text()));
   await ctx.setOffline(true);
   ok(await p.evaluate(() => fetch('./missing.png').then(r => !r.ok, () => true)),
     'offline asset miss does not return a successful HTML document');
