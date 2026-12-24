@@ -1,10 +1,24 @@
-# 蟒行记 · 最上瘾的 Python 学习游戏
+# 蟒行记 · 先猜输出，再翻卡
 
-**每天五分钟、十分钟。等车、候机、在飞机上、睡前躺着，随手刷几张卡、闯一段关，Python 就不经意地进了脑子。**
+**给你五秒。最后一行会打印什么？**
 
-**[▶ 在线玩](https://lyrapower.github.io/Lyrapower/mangxingji/)** · 手机、电脑都能玩 · 打开一次之后，断网也能玩（飞机上照样刷）· 手机上可以「添加到主屏幕」，像 App 一样打开 · 不用注册，进度存在你自己的设备上
+```python
+a = [1, 2]
+b = a
+b.append(3)
+print(a)
+```
 
-[一行 Python 是怎么跑起来的（可单步的原理图）](https://lyrapower.github.io/Lyrapower/how-python-runs/) · [30 天路线](#30-天路线每天-5-分钟大约-11-张卡) · [制作过程](docs/making-of.md)
+<details>
+<summary>翻开答案 · Reveal the answer</summary>
+
+`[1, 2, 3]`。两个名字指向同一个列表。把第二行换成 `b = a.copy()`，再猜一次。
+
+</details>
+
+327 张代码卡，答案用 Python 实跑核对。每次玩五分钟，打开一次后可以离线练习。
+
+[**开始玩**](https://lyrapower.github.io/Lyrapower/mangxingji/) · [See how Python runs](https://lyrapower.github.io/Lyrapower/how-python-runs/) · [制作过程](docs/making-of.md)
 
 <p align="center"><a href="https://lyrapower.github.io/Lyrapower/mangxingji/"><img src="docs/hero.webp" width="300" alt="23 秒：开场、第一夜「暮野」里小蟒蛇赶路收萤火，然后上滑刷代码卡"></a></p>
 
