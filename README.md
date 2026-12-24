@@ -1,18 +1,17 @@
+<a href="https://lyrapower.github.io/Lyrapower/mangxingji/"><img src="docs/hero-wide.webp" width="100%" alt="给你五秒：b = a 之后 b.append(3)，print(a) 会打印什么？随后是小青蟒走夜路的游戏画面"></a>
+
 # 蟒行记 · 先猜输出，再翻卡
 
-**给你五秒。最后一行会打印什么？**
+**上面那张猜对了？再来一张。它会打印什么？**
 
 ```python
-a = [1, 2]
-b = a
-b.append(3)
-print(a)
+print([x for x in (0, "", "0", None) if x])
 ```
 
 <details>
 <summary>翻开答案 · Reveal the answer</summary>
 
-`[1, 2, 3]`。两个名字指向同一个列表。把第二行换成 `b = a.copy()`，再猜一次。
+`['0']`。`0`、空字符串和 `None` 都算假，`"0"` 是有内容的字符串，算真。
 
 </details>
 
