@@ -47,6 +47,15 @@ const srv = http.createServer((q, r) => {
     await tab.close();
   }
   await ctx.setOffline(false);
+  // the summary after twelve cards, and the menu, both lead to the source
+  await p.evaluate(() => { __mxj.RS.round.n = 12; __mxj.RS.busy = false; __mxj.reelNext(); }); await p.waitForTimeout(900);
+  const repo = sel => p.$$eval(sel, a => a.map(x => { const r = x.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return [x.href, x.rel, t === x]; }));
+  const good = l => l.length === 1 && l[0][0] === 'https://github.com/Lyrapower/mangxingji' && l[0][1] === 'noopener' && l[0][2];
+  let l = await repo('#rStage a'); ok(good(l), 'the round summary links to the source', l);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/mx_sum.png' });
+  await p.evaluate(() => { __mxj.closeReel(); document.querySelector('#btnMenu').click(); }); await p.waitForTimeout(900);
+  l = await repo('#sheet a'); ok(good(l), 'the menu links to the source', l);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/mx_menu.png' });
   // without http (opened as a file) the page must not try to register and must still run
   const q = await b.newPage(); const errs2 = []; q.on('pageerror', e => errs2.push(e.message));
   await q.goto('file://' + path.join(DIST, 'index.html')); await q.waitForTimeout(800);

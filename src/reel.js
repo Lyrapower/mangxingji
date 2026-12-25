@@ -78,7 +78,7 @@ function answerCard(b) {
 }
 function summaryCard() {
   const el = document.createElement('div'); el.className = 'rc in sum'; const rd = RS.round, gs = groupStats(), act = gs.filter(g => g.seen && g.firm < g.n).slice(-3);
-  el.innerHTML = '<div class="rform">小 结</div><div class="big">' + rd.n + ' 张</div><div class="kv"><span>新见</span><span>' + rd.fresh + '</span><span>记牢</span><span>' + rd.up + '</span><span>最长连对</span><span>' + rd.best + '</span></div>' + act.map(g => '<div class="gbar"><span>' + esc(g.name) + '</span><i><b style="width:' + Math.round(g.seen / g.n * 100) + '%"></b><em style="width:' + Math.round(g.firm / g.n * 100) + '%"></em></i><span>' + g.firm + '/' + g.n + '</span></div>').join('') + '<div class="rwhy">见过的会回来问你;答对的隔天、三天、八天再来一次,然后退场。</div>';
+  el.innerHTML = '<div class="rform">小 结</div><div class="big">' + rd.n + ' 张</div><div class="kv"><span>新见</span><span>' + rd.fresh + '</span><span>记牢</span><span>' + rd.up + '</span><span>最长连对</span><span>' + rd.best + '</span></div>' + act.map(g => '<div class="gbar"><span>' + esc(g.name) + '</span><i><b style="width:' + Math.round(g.seen / g.n * 100) + '%"></b><em style="width:' + Math.round(g.firm / g.n * 100) + '%"></em></i><span>' + g.firm + '/' + g.n + '</span></div>').join('') + '<div class="rwhy">见过的会回来问你;答对的隔天、三天、八天再来一次,然后退场。</div><a class="lk gh" href="https://github.com/Lyrapower/mangxingji" target="_blank" rel="noopener">★ 在 GitHub 收藏蟒行记</a>';
   RS.round = { n: 0, fresh: 0, up: 0, best: 0 }; return el;
 }
 function reelNext() {

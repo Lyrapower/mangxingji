@@ -549,7 +549,7 @@ function start(day) { closeSheet(); buildLevel(day); S.paused = false; save.cur 
 function sheetMenu() {
   openSheet('menu', '<h2>卷 宗</h2><div class="sub">第' + cnNum(L.day) + '夜 · ' + esc(L.title) + '</div><div class="menu"><button class="gbtn wide" id="mReel">刷 卡 · ' + CARDS.length + ' 张</button><button class="gbtn" id="mMap">行 程</button><button class="gbtn" id="mCodex">宝 典</button><button class="gbtn" id="mReview">温 书</button><button class="gbtn" id="mSync">同步新课</button></div><div class="rule"></div>'
     + '<div class="keys">移动 <kbd>A</kbd> <kbd>D</kbd> 或方向键 · 跳 <kbd>空格</kbd>(按得久跳得高)· 吐珠 <kbd>J</kbd> · 暂停 <kbd>P</kbd><br>从下方顶灯笼答题。一笔即中得护身,再中得吐珠。诸灯皆亮,山门才开。</div>'
-    + '<div class="row"><button class="lk" id="mSound">声音:' + (save.sound ? '开' : '关') + '</button><button class="lk" id="mRestart">重走本夜</button><span class="sp"></span><button class="gbtn" id="mBack">继 续</button></div>');
+    + '<div class="row"><button class="lk" id="mSound">声音:' + (save.sound ? '开' : '关') + '</button><button class="lk" id="mRestart">重走本夜</button><a class="lk gh" href="https://github.com/Lyrapower/mangxingji" target="_blank" rel="noopener">★ GitHub</a><span class="sp"></span><button class="gbtn" id="mBack">继 续</button></div>');
   on('#mReel', openReel); on('#mMap', sheetMap); on('#mCodex', () => sheetCodex(L.day)); on('#mReview', sheetReview); on('#mSync', sheetSync);
   on('#mSound', () => { save.sound = !save.sound; persist(); mus.vol(); sheetMenu(); }); on('#mRestart', () => start(L.day)); on('#mBack', closeSheet);
 }
@@ -704,7 +704,7 @@ function answerCard(b) {
 }
 function summaryCard() {
   const el = document.createElement('div'); el.className = 'rc in sum'; const rd = RS.round, gs = groupStats(), act = gs.filter(g => g.seen && g.firm < g.n).slice(-3);
-  el.innerHTML = '<div class="rform">小 结</div><div class="big">' + rd.n + ' 张</div><div class="kv"><span>新见</span><span>' + rd.fresh + '</span><span>记牢</span><span>' + rd.up + '</span><span>最长连对</span><span>' + rd.best + '</span></div>' + act.map(g => '<div class="gbar"><span>' + esc(g.name) + '</span><i><b style="width:' + Math.round(g.seen / g.n * 100) + '%"></b><em style="width:' + Math.round(g.firm / g.n * 100) + '%"></em></i><span>' + g.firm + '/' + g.n + '</span></div>').join('') + '<div class="rwhy">见过的会回来问你;答对的隔天、三天、八天再来一次,然后退场。</div>';
+  el.innerHTML = '<div class="rform">小 结</div><div class="big">' + rd.n + ' 张</div><div class="kv"><span>新见</span><span>' + rd.fresh + '</span><span>记牢</span><span>' + rd.up + '</span><span>最长连对</span><span>' + rd.best + '</span></div>' + act.map(g => '<div class="gbar"><span>' + esc(g.name) + '</span><i><b style="width:' + Math.round(g.seen / g.n * 100) + '%"></b><em style="width:' + Math.round(g.firm / g.n * 100) + '%"></em></i><span>' + g.firm + '/' + g.n + '</span></div>').join('') + '<div class="rwhy">见过的会回来问你;答对的隔天、三天、八天再来一次,然后退场。</div><a class="lk gh" href="https://github.com/Lyrapower/mangxingji" target="_blank" rel="noopener">★ 在 GitHub 收藏蟒行记</a>';
   RS.round = { n: 0, fresh: 0, up: 0, best: 0 }; return el;
 }
 function reelNext() {
